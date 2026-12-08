@@ -276,70 +276,20 @@
   display: grid;
   align-items: center;
   overflow: hidden;
-  contain: paint; /* Safari doesn't always clip the animated, blurred glows */
   padding: calc(var(--nav-h) + 3rem) 0 5rem;
-}
-
-.hero__glow {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(40px);
-  pointer-events: none;
-  will-change: transform, opacity;
-  /* Blend like light: where purple and orange overlap they add up to a warm rose */
-  mix-blend-mode: screen;
-  animation: glow-drift 12s ease-in-out infinite;
-}
-
-/* On white, adding light shows nothing, so mix like paint instead */
-[data-theme='light'] .hero__glow {
-  mix-blend-mode: multiply;
-}
-
-/* Both glows drift toward each other on the same cycle, overlap, then part */
-@keyframes glow-drift {
-  0%, 100% { transform: translate(0, 0) scale(1);                    opacity: 0.6; }
-  50%      { transform: translate(var(--dx), var(--dy)) scale(1.2); opacity: 1; }
-}
-
-.hero__glow--top {
-  --dx: -5rem;
-  --dy: 13rem;
-  width: 56rem;
-  height: 56rem;
-  top: -18rem;
-  right: -14rem;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--grad-1) 62%, transparent),
-    color-mix(in srgb, var(--grad-1) 26%, transparent) 40%,
-    transparent 68%
-  );
-}
-
-.hero__glow--bottom {
-  --dx: -3rem;
-  --dy: -15rem;
-  width: 46rem;
-  height: 46rem;
-  bottom: -20rem;
-  right: 4rem;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--grad-3) 58%, transparent),
-    color-mix(in srgb, var(--grad-3) 22%, transparent) 40%,
-    transparent 68%
-  );
 }
 
 .hero__inner {
   position: relative;
   z-index: 1;
+  animation: hero-in 0.9s var(--ease) both;
+}
+
+.hero__main {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 1.75rem;
-  animation: hero-in 0.9s var(--ease) both;
 }
 
 @keyframes hero-in {
@@ -469,28 +419,111 @@
   border-left: 1px solid var(--border-strong);
 }
 
+/* AI assistant: a card beside the pitch on desktop, a single link below it
+   everywhere else */
+.hero__ask {
+  display: none;
+}
+
+.hero__ask-link {
+  color: var(--text);
+  font-weight: 500;
+}
+
+@media (min-width: 64rem) {
+  /* Stop short of the full screen so the top of About shows below */
+  .hero {
+    min-height: calc(100svh - 10rem);
+    padding-bottom: 3rem;
+  }
+
+  #about {
+    padding-top: 3.5rem;
+  }
+
+  .hero__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 19.5rem;
+    align-items: center;
+    gap: 3rem;
+  }
+
+  .hero__ask-link {
+    display: none;
+  }
+
+  .hero__ask {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.5rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 1.25rem;
+    background: color-mix(in srgb, var(--bg) 72%, transparent);
+  }
+}
+
+/* A faint, still glow behind the card */
+.hero__ask::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -14rem -16rem;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--grad-1) 30%, transparent),
+    color-mix(in srgb, var(--grad-1) 12%, transparent) 50%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.hero__ask-title {
+  font-size: 1.1rem;
+  letter-spacing: -0.01em;
+}
+
+.hero__ask-text {
+  text-wrap: balance;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.hero__ask-question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.75rem;
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.25s var(--ease);
+}
+
+.hero__ask-question span {
+  color: var(--text-muted);
+}
+
+.hero__ask-question:hover {
+  border-color: var(--accent);
+}
+
+.hero__ask-own {
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+}
+
 /* Phones: stack the badge above the tagline, and drop the icon divider
    since the icons wrap under the buttons */
 @media (max-width: 40rem) {
-  /* Smaller glows tucked against the right edge, as on desktop */
-  .hero__glow--top {
-    --dx: 0rem;
-    --dy: 12rem;
-    width: 20rem;
-    height: 20rem;
-    top: -4rem;
-    right: -11rem;
-  }
-
-  .hero__glow--bottom {
-    --dx: 0rem;
-    --dy: -12rem;
-    width: 19rem;
-    height: 19rem;
-    bottom: -5rem;
-    right: -10.5rem;
-  }
-
   .hero__meta {
     flex-direction: column-reverse;
     align-items: flex-start;
@@ -507,6 +540,24 @@
     padding-left: 0;
     border-left: none;
   }
+}
+
+/* ==========================================================================
+   About
+   ========================================================================== */
+
+.about {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 42rem;
+  margin-top: 1.5rem;
+  font-size: clamp(1.1rem, 2vw, 1.3rem);
+  color: var(--text-muted);
+}
+
+.about__closing {
+  font-weight: 500;
+  color: var(--text);
 }
 
 /* ==========================================================================
@@ -579,6 +630,11 @@
   font-size: 0.9rem;
   color: var(--text-muted);
   white-space: nowrap;
+}
+
+.edu__abbr {
+  font-weight: 400;
+  color: var(--text-muted);
 }
 
 .edu__school {
@@ -889,17 +945,29 @@
    ========================================================================== */
 
 .footer {
-  padding-block: 4rem;
   border-top: 1px solid var(--border);
-  text-align: center;
+  font-size: 0.9rem;
   color: var(--text-muted);
+}
+
+.footer__inner {
+  min-height: var(--nav-h); /* same height as the nav bar */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
 }
 
 .footer__links {
   display: flex;
-  justify-content: center;
-  gap: 1rem;
-  margin-bottom: 1.75rem;
+  gap: 0.75rem;
+}
+
+/* Same size as the nav bar's theme button */
+.footer__links .icon-link {
+  width: 2.4rem;
+  height: 2.4rem;
+  font-size: 1.05rem;
 }
 
 .icon-link {

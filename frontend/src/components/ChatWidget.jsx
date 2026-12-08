@@ -1,17 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { sendChatMessage } from '../api/chatClient'
 import { track } from '@vercel/analytics'
+import chatSuggestions from '../data/chatSuggestions'
 
 const MAX_CHARS = 600
 const TYPE_SPEED_MS = 12
 const CHARS_PER_TICK = 2
-
-const SUGGESTIONS = [
-  'What did Emil build at Bridge?',
-  'What is he good at?',
-  'What tech does he work with?',
-]
 
 const PREFERS_REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -28,14 +23,14 @@ function errorMessage(error) {
   return 'Something went wrong. Please try again.'
 }
 
-function ChatWidget() {
+function ChatWidget({ ref }) {
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
   const [isSending, setIsSending] = useState(false)
   const [error, setError] = useState(null)
   const [pending, setPending] = useState(null)
   const [shown, setShown] = useState(0)
-  const endRef = useRef(null)
+  const messagesRef = useRef(null)
   const [isSlow, setIsSlow] = useState(false)
 
   // Reveal the pending reply one chunk at a time, then commit it.
@@ -56,10 +51,12 @@ function ChatWidget() {
     return () => clearTimeout(timer)
   }, [pending, shown])
 
-    // Keep the newest message in view (but never on first load).
+  // Keep the newest message in view (but never on first load). Only the message
+  // list scrolls, so this can't interrupt the page scrolling here from the hero.
   useEffect(() => {
     if (messages.length === 0 && !isSending && pending === null) return
-    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    const list = messagesRef.current
+    list?.scrollTo({ top: list.scrollHeight, behavior: PREFERS_REDUCED ? 'auto' : 'smooth' })
   }, [messages, pending, shown, isSending])
 
   // After a few seconds of waiting, explain the delay.
@@ -107,16 +104,19 @@ function ChatWidget() {
     }
   }
 
+  // Lets the hero send one of its suggested questions.
+  useImperativeHandle(ref, () => ({ ask: sendQuestion }))
+
   const isBusy = isSending || pending !== null
 
   return (
     <div className="chat__window">
-      <div className="chat__messages">
+      <div className="chat__messages" ref={messagesRef}>
         {messages.length === 0 && !isBusy && (
           <div className="chat__empty">
             <p>Not sure where to start? Try one of these:</p>
             <div className="chat__suggestions">
-              {SUGGESTIONS.map((suggestion) => (
+              {chatSuggestions.map((suggestion) => (
                 <button
                   key={suggestion}
                   className="chat__suggestion"
@@ -167,8 +167,6 @@ function ChatWidget() {
         {pending !== null && (
           <div className="bubble bubble--bot">{pending.slice(0, shown)}</div>
         )}
-
-        <div ref={endRef} />
       </div>
 
       {error && <p className="chat__error" role="alert">{error}</p>}

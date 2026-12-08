@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import profile from './data/profile.json'
 import ChatWidget from './components/ChatWidget'
 import ContactForm from './components/ContactForm'
@@ -10,14 +11,26 @@ import Nav from './components/Nav'
 import { Analytics } from '@vercel/analytics/react'
 
 function App() {
+  const chatRef = useRef(null)
+
+  function askAssistant(question) {
+    document.getElementById('chat')?.scrollIntoView()
+    chatRef.current?.ask(question)
+  }
+
   return (
     <>
       <Nav />
-      <Hero />
+      <Hero onAsk={askAssistant} />
 
       <main>
-        <Section id="about" label="About" title="Hey, I'm Emil.">
-          <p className="section__lead">{profile.summary}</p>
+        <Section id="about" label="About" title="Hey, I'm Emil." revealAt={0}>
+          <div className="about">
+            {profile.about.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+            <p className="about__closing">{profile.aboutClosing}</p>
+          </div>
         </Section>
 
         <Section id="experience" label="Experience" title="Where I've worked">
@@ -83,6 +96,9 @@ function App() {
                 <div className="edu__head">
                   <h3>
                     {school.degree}
+                    {school.abbreviation && (
+                      <span className="edu__abbr"> ({school.abbreviation})</span>
+                    )}
                     {school.honors && <span className="edu__honors"> · {school.honors}</span>}
                   </h3>
                   <span className="edu__dates">{school.dates}</span>
@@ -98,7 +114,7 @@ function App() {
           <p className="section__lead">
             It knows my background, experience, and projects. Ask it anything.
           </p>
-          <ChatWidget />
+          <ChatWidget ref={chatRef} />
         </Section>
 
         <Section id="contact" label="Contact" title="Get in touch">
@@ -110,7 +126,8 @@ function App() {
       </main>
 
       <footer className="footer">
-        <div className="container">
+        <div className="footer__inner container">
+          <p>© {new Date().getFullYear()} {profile.name}</p>
           <div className="footer__links">
             <a
               className="icon-link"
@@ -141,7 +158,6 @@ function App() {
               <FaGithub />
             </a>
           </div>
-          <p>© {new Date().getFullYear()} {profile.name}</p>
         </div>
         <Analytics />
       </footer>

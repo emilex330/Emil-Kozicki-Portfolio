@@ -3,7 +3,11 @@
   "headline": "Software Engineer",
   "location": "Charlotte, NC",
   "openToWork": true,
-  "summary": "I'm a software engineer in Charlotte, NC. Most recently at Bridge Investment Group, I connected systems that weren't built to talk to each other, like AWS, Salesforce and third-party APIs, and figured out why data wasn't flowing the way it should. I enjoy the detective work of a tricky production bug just as much as building a feature from the data model all the way to the UI. I have an M.S. in Computer Science from UNC Charlotte, and I built this site (and its AI assistant) to show a little of how I work. I'm open to new software engineering roles, so if you're hiring, I'd love to hear from you.",
+  "about": [
+    "I'm a software engineer in Charlotte, NC. Most recently at Bridge Investment Group, I connected systems that weren't built to talk to each other, like AWS, Salesforce and third-party APIs, and figured out why data wasn't flowing the way it should.",
+    "I enjoy the detective work of a tricky production bug just as much as building a feature from the data model all the way to the UI. I also built this site and its AI assistant to show a little of how I work."
+  ],
+  "aboutClosing": "I'm open to new software engineering roles, so if you're hiring, I'd love to hear from you.",
   "experience": [
     {
       "role": "Software Engineer",
@@ -45,13 +49,15 @@
   "education": [
     {
       "school": "University of North Carolina at Charlotte",
-      "degree": "M.S. in Computer Science",
+      "degree": "Master of Science in Computer Science",
+      "abbreviation": "M.S.",
       "dates": "May 2024 – August 2025",
-      "note": "Early Entry Program: began graduate coursework while completing the B.S."
+      "note": "Early Entry Program: began graduate coursework while completing the bachelor's degree."
     },
     {
       "school": "University of North Carolina at Charlotte",
-      "degree": "B.S. in Computer Science",
+      "degree": "Bachelor of Science in Computer Science",
+      "abbreviation": "B.S.",
       "dates": "January 2023 – December 2024"
     }
   ],
