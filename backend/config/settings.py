@@ -144,6 +144,9 @@ GEMINI_API_KEY = env.str('GEMINI_API_KEY', default='')
 GEMINI_MODEL = env.str('GEMINI_MODEL', default='gemini-3.6-flash')
 CHAT_MAX_TOKENS = env.int('CHAT_MAX_TOKENS', default=400)
 CHAT_MAX_MESSAGE_CHARS = env.int('CHAT_MAX_MESSAGE_CHARS', default=600)
+# Cap on replayed assistant replies. Keep it well above what CHAT_MAX_TOKENS can
+# produce (roughly 4 characters per token), or follow-up questions get rejected.
+CHAT_MAX_REPLY_CHARS = env.int('CHAT_MAX_REPLY_CHARS', default=4000)
 CHAT_MAX_HISTORY_TURNS = env.int('CHAT_MAX_HISTORY_TURNS', default=6)
 
 REST_FRAMEWORK = {

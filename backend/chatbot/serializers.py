@@ -8,7 +8,15 @@ class HistoryTurnSerializer(serializers.Serializer):
     """One prior turn in the conversation."""
 
     role = serializers.ChoiceField(choices=["user", "assistant"])
-    content = serializers.CharField(max_length=settings.CHAT_MAX_MESSAGE_CHARS)
+    content = serializers.CharField(max_length=settings.CHAT_MAX_REPLY_CHARS)
+
+    def validate(self, turn):
+        """Hold visitor turns to the message limit; assistant replies run longer."""
+        if turn["role"] == "user" and len(turn["content"]) > settings.CHAT_MAX_MESSAGE_CHARS:
+            raise serializers.ValidationError(
+                {"content": f"Must be {settings.CHAT_MAX_MESSAGE_CHARS} characters or fewer."}
+            )
+        return turn
 
 
 class ChatRequestSerializer(serializers.Serializer):
